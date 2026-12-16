@@ -1,4 +1,4 @@
-# kv-cache-blending-sim
+# Simulating KV cache blending
 
 A dependency-free simulator that quantifies where exact-prefix KV caching breaks down in LLM serving, and how much CacheBlend-style selective recomputation recovers.
 
@@ -18,18 +18,13 @@ This simulator makes the trade-offs concrete: it replays three synthetic workloa
 
 | File | Responsibility |
 |---|---|
-| `workload.py` | Builds the three synthetic request streams (multi-doc RAG, shuffled order, growing chat). A request is an ordered list of `Segment`s with stable identities and token counts. |
-| `policies.py` | The three cache policies. `PrefixCache` reuses the longest previously-seen exact prefix; `CacheBlend` reuses any previously-seen segment and pays a configurable `recompute_fraction` on it. |
-| `simulate.py` | Runs every policy over every workload, prints a comparison table (or `--json`). |
+| [`workload.py`](workload.py) | Builds the three synthetic request streams (multi-doc RAG, shuffled order, growing chat). A request is an ordered list of `Segment`s with stable identities and token counts. |
+| [`policies.py`](policies.py) | The three cache policies. `PrefixCache` reuses the longest previously-seen exact prefix; `CacheBlend` reuses any previously-seen segment and pays a configurable `recompute_fraction` on it. |
+| [`simulate.py`](simulate.py) | Runs every policy over every workload, prints a comparison table (or `--json`). |
 
 ## Data flow
 
-```mermaid
-flowchart LR
-    W[workload.py<br/>synthetic request streams] --> S[simulate.py]
-    P[policies.py<br/>full recompute / prefix cache / cacheblend] --> S
-    S --> R[reuse rate + TTFT proxy<br/>per workload x policy]
-```
+![Simulating KV cache blending · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
